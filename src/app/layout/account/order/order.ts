@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core'; // Import OnInit
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core'; 
 import { OrderService } from '../../../core/services/order.service';
-import { CommonModule } from '@angular/common'; // Add CurrencyPipe
-import { IOrder } from '../../../core/models/order.model'; // Import your interface
+import { CommonModule } from '@angular/common'; 
+import { IOrder } from '../../../core/models/order.model'; 
 import { map, Observable } from 'rxjs';
 import { enviornment } from '../../../../enviornments/enviornments';
 
@@ -35,7 +35,7 @@ export class Order implements OnInit {
       this._orderService.cancelByUser(orderId).subscribe({
         next: () => {
           alert('Order cancelled successfully.');
-          this.loadUserOrders(); // Refresh stream
+          this.loadUserOrders(); 
         },
         error: (err) => alert(err.error?.message || 'Cancellation failed')
       });

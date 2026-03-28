@@ -17,7 +17,7 @@ export class CategoryServive {
   }
 
   updateCategory(id: string, categoryData: Partial<ICategory>): Observable<ICategoryRes> {
-    return this._http.put<ICategoryRes>(`${this.apiURL}/${id}`, categoryData);
+    return this._http.patch<ICategoryRes>(`${this.apiURL}/${id}`, categoryData);
   }
 
   deleteCategory(id: string): Observable<ICategoryRes> {

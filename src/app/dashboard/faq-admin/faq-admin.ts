@@ -23,7 +23,7 @@ export class FaqAdmin {
 
   ngOnInit(): void {
     this.faqs$ = this._faqService.faqs$;
-    this._faqService.refreshList(); // Initial Load
+    this._faqService.refreshList(); 
   }
 
   openCreateModal() {

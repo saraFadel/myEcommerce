@@ -74,7 +74,6 @@ export class AuthService {
   logout(){
     this.removeToken(); 
     this.authData.next(null);
-    //TODO: Handle it more user friendly when use gaurds
     this._router.navigate(['/login']);
   }
 

@@ -41,7 +41,7 @@ export class ProductDetails implements OnInit {
         this.isStockLess5 = product.stock > 0 && product.stock < 5;
         return product;
       }),
-      shareReplay(1) //will prevent multiple API calls for the same product
+      shareReplay(1)
     );
 
     this.relatedProducts$ = this.myProduct$.pipe(

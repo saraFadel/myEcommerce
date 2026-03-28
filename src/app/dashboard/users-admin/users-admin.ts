@@ -33,7 +33,7 @@ export class UsersAdmin implements OnInit {
       map(([users, filter]) => {
         if (filter === 'active') return users.filter(u => !u.isDeleted);
         if (filter === 'inactive') return users.filter(u => u.isDeleted);
-        return users; // Default: show 'all'
+        return users; 
       })
     );
   }
@@ -56,14 +56,14 @@ export class UsersAdmin implements OnInit {
   }
 
   openEditModal(user: IUserData) {
-  this.selectedUser = { ...user }; // Use a spread to avoid direct binding while editing
+  this.selectedUser = { ...user }; 
 }
 
 onUpdateUser(id: string, updatedData: Partial<IUserData>) {
   this._userService.adminUpdateUser(id, updatedData).subscribe({
     next: () => {
-      this.selectedUser = null; // Close modal
-      this.loadUsers(); // Refresh list
+      this.selectedUser = null; 
+      this.loadUsers(); 
       this._cdr.detectChanges();
     },
     error: (err) => alert(err.error?.message || 'Update failed')

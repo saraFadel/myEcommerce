@@ -25,16 +25,14 @@ export class Account implements OnInit {
     private _userService: UserService,
     private _authService: AuthService
   ) {
-    // Initialize form
     this.profileForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
-      email: [{ value: '', disabled: true }], // Email locked for security
+      email: [{ value: '', disabled: true }], 
       address: ['', Validators.required]
     });
   }
 
   ngOnInit(): void {
-    // 1. Get User ID from Auth Stream
     this._authService.userData$.subscribe(user => {
       if (user && user._id) {
         this.userId = user._id;
@@ -86,6 +84,6 @@ export class Account implements OnInit {
   private showFeedback(msg: string, error = false) {
     this.message = msg;
     this.isError = error;
-    setTimeout(() => this.message = '', 3000); // Clear after 3s
+    setTimeout(() => this.message = '', 3000);
   }
 }

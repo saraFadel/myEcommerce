@@ -15,59 +15,74 @@ import { CategoryServive } from '../../core/services/category.servive';
 })
 export class ProductsList implements OnInit {
     private categoryFilter$ = new BehaviorSubject<string>('all');
-
     private subCategoryFilter$ = new BehaviorSubject<string>('all');
+    private searchTerm$ = new BehaviorSubject<string>('');
+    private sortBy$ = new BehaviorSubject<string>('newest');
 
     products$!: Observable<IProduct[]>;
     isFailed: boolean = false;
-
     mainCategories$!: Observable<ICategory[]>;
     subCategories$!: Observable<ICategory[]>;
 
-
     constructor(private _productService: ProductService, private _categoryService: CategoryServive) { }
 
-ngOnInit(): void {
-    const allProducts$ = this._productService.getAllProducts().pipe(
-        map(res => res.data),
-        catchError(err => {
-            this.isFailed = true;
-            return of([]);
-        }),
-        shareReplay(1) 
-    );
+    ngOnInit(): void {
+        const allProducts$ = this._productService.getAllProducts().pipe(
+            map(res => res.data),
+            catchError(() => {
+                this.isFailed = true;
+                return of([]);
+            }),
+            shareReplay(1)
+        );
 
-    this.products$ = combineLatest([
-        allProducts$, 
-        this.categoryFilter$, 
-        this.subCategoryFilter$
-    ]).pipe(
-        map(([products, mainId, subId]) => {
-            let filtered = products;
-            if (mainId !== 'all') {
-                filtered = filtered.filter(p => p.category.parentId._id.toString() === mainId || p.category._id.toString() === mainId);
-            }
-            if (subId !== 'all') {
-                filtered = filtered.filter(p => p.category._id.toString() === subId);
-            }
-            return filtered;
-        })
-    );
+        this.products$ = combineLatest([
+            allProducts$,
+            this.categoryFilter$,
+            this.subCategoryFilter$,
+            this.searchTerm$,
+            this.sortBy$
+        ]).pipe(
+            map(([products, mainId, subId, term, sort]) => {
+                let filtered = [...products];
 
-    this.mainCategories$ = this._categoryService.getMainCategories().pipe(
-        map(res => res.data)
-    );
+                if (mainId !== 'all') {
+                    filtered = filtered.filter(p => p.category.parentId?._id === mainId || p.category._id === mainId);
+                }
+                if (subId !== 'all') {
+                    filtered = filtered.filter(p => p.category._id === subId);
+                }
 
-    this.subCategories$ = this.categoryFilter$.pipe(
-        switchMap(parentId => {
-            if (parentId === 'all') return of([]);
-            return this._categoryService.getSubCategories(parentId).pipe(
-                map(res => res.data)
-            );
-        })
-    );
-}
+                if (term) {
+                    filtered = filtered.filter(p =>
+                        p.name.toLowerCase().includes(term.toLowerCase()) ||
+                        p.desc.toLowerCase().includes(term.toLowerCase())
+                    );
+                }
 
+                if (sort === 'lowest') {
+                    filtered.sort((a, b) => a.price - b.price);
+                } else if (sort === 'newest') {
+                    filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+                }
+
+                return filtered;
+            })
+        );
+
+        this.mainCategories$ = this._categoryService.getMainCategories().pipe(
+            map(res => res.data)
+        );
+
+        this.subCategories$ = this.categoryFilter$.pipe(
+            switchMap(parentId => {
+                if (parentId === 'all') return of([]);
+                return this._categoryService.getSubCategories(parentId).pipe(
+                    map(res => res.data)
+                );
+            })
+        );
+    }
 
     changeMainCategory(event: Event) {
         const id = (event.target as HTMLSelectElement).value;
@@ -79,5 +94,14 @@ ngOnInit(): void {
         const id = (event.target as HTMLSelectElement).value;
         this.subCategoryFilter$.next(id);
     }
-}
 
+    onSearch(event: Event) {
+        const term = (event.target as HTMLInputElement).value;
+        this.searchTerm$.next(term);
+    }
+
+    onSortChange(event: Event) {
+        const val = (event.target as HTMLSelectElement).value;
+        this.sortBy$.next(val);
+    }
+}

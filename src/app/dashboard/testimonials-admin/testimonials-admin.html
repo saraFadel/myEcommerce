@@ -19,7 +19,7 @@
     <tbody>
       <tr *ngFor="let t of testimonials$ | async">
         <td>
-          <div style="font-weight: 600;">{{ t.user?.name || 'Anonymous' }}</div>
+          <div style="font-weight: 600;">{{ t.user.name || 'Anonymous' }}</div>
           <small style="color: #94a3b8;">{{ t.createdAt | date:'mediumDate' }}</small>
         </td>
         <td>

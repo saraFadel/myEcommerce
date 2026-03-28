@@ -1,64 +1,63 @@
 <div class="container py-5">
-  <!-- Search - Sort -->
   <div class="d-flex justify-content-between align-items-center mb-4">
-      <form class="d-flex" role="search">
-        <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-        <button class="btn btn-outline-primary" type="submit">Search</button>
-      </form>
-      <div class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Sort by:
-          </a>
-          <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="#">Newest</a></li>
-            <li><a class="dropdown-item" href="#">Lowest Price</a></li>
-          </ul>
-      </div>
+    <div class="d-flex w-50">
+      <input 
+        class="form-control me-2" 
+        type="search" 
+        placeholder="Search products..." 
+        (input)="onSearch($event)"/>
+    </div>
+    
+    <div class="d-flex align-items-center">
+      <span class="me-2 text-muted">Sort by:</span>
+      <select class="form-select form-select-sm" (change)="onSortChange($event)">
+        <option value="newest">Newest</option>
+        <option value="lowest">Lowest Price</option>
+      </select>
+    </div>
   </div>
 
-  <!-- Category -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-  
+  <div class="d-flex gap-3 align-items-center mb-4">
     @if(mainCategories$ | async; as mainCats){
-    <select class="form-select" aria-label="Default select example" (change) = "changeMainCategory($event)">
-      <option selected value="all">All Categories</option>
-      @for(category of mainCats; track category._id){
-        <option [value]="category._id">{{category.name}}</option>
-      }  
-    </select>
-  }
-  @if(subCategories$ | async; as subCats) {
-    @if(subCats.length > 0) {
-      <select class="form-select" (change)="changeSubCategory($event)">
-        <option value="all">All Sub-categories</option>
-        @for(sub of subCats; track sub._id) {
-          <option [value]="sub._id">{{sub.name}}</option>
-        }
+      <select class="form-select" (change)="changeMainCategory($event)">
+        <option selected value="all">All Categories</option>
+        @for(category of mainCats; track category._id){
+          <option [value]="category._id">{{category.name}}</option>
+        }  
       </select>
     }
-  }
+    
+    @if(subCategories$ | async; as subCats) {
+      @if(subCats.length > 0) {
+        <select class="form-select" (change)="changeSubCategory($event)">
+          <option value="all">All Sub-categories</option>
+          @for(sub of subCats; track sub._id) {
+            <option [value]="sub._id">{{sub.name}}</option>
+          }
+        </select>
+      }
+    }
   </div>
   
-  <!-- Product List -->
   <div class="album py-5 bg-light">
     <div class="container">
       <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">       
-            @if (products$ | async; as products) {
-              @for (product of products; track product) {
-                <app-product [myProduct]="product"></app-product>
-              } @empty{
-                <div class="col-12 text-center">No Products Found</div>
-              }
-            
-            } @else if (isFailed) {
-              <p>Failed to load products.</p>
-            } @else {
-              <h3 class = "col-12 text-center mt-5">
-                <div class="spinner-border text-primary"></div>
-              </h3>
-            }
+        @if (products$ | async; as products) {
+          @for (product of products; track product._id) {
+            <app-product [myProduct]="product"></app-product>
+          } @empty {
+            <div class="col-12 text-center py-5">
+              <h4>No Products Found</h4>
+            </div>
+          }
+        } @else if (isFailed) {
+          <div class="col-12 text-center text-danger">Failed to load products.</div>
+        } @else {
+          <div class="col-12 text-center mt-5">
+            <div class="spinner-border text-primary"></div>
+          </div>
+        }
       </div>
     </div>
-
   </div>
 </div>

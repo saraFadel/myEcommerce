@@ -17,3 +17,7 @@ export interface ICartRes{
     message: string,
     data: ICart
 }
+
+interface IMessageRes {
+  message: string;
+}

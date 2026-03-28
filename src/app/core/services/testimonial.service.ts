@@ -2,36 +2,35 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { enviornment } from '../../../enviornments/enviornments';
+import { ITestimonialRes, ITestimonialsRes, IMessageRes } from '../models/testimonial.model';
 
 @Injectable({ providedIn: 'root' })
-
 export class TestimonialService {
   private apiURL = enviornment.apiURL + 'testimonial';
 
   constructor(private _http: HttpClient) {}
 
-  getApproved(): Observable<any> {
-    return this._http.get(`${this.apiURL}/approved`);
+  getApproved(): Observable<ITestimonialsRes> {
+    return this._http.get<ITestimonialsRes>(`${this.apiURL}/approved`);
   }
 
-  submit(data: { content: string, rating: number }): Observable<any> {
-    return this._http.post(this.apiURL, data);
+  submit(data: { content: string, rating: number }): Observable<ITestimonialRes> {
+    return this._http.post<ITestimonialRes>(this.apiURL, data);
   }
 
-  getMyTestimonial(): Observable<any> {
-    return this._http.get(`${this.apiURL}/me`);
+  getMyTestimonial(): Observable<ITestimonialRes> {
+    return this._http.get<ITestimonialRes>(`${this.apiURL}/me`);
   }
 
-  deleteMyTestimonial(): Observable<any> {
-    return this._http.delete(`${this.apiURL}/me`);
+  deleteMyTestimonial(): Observable<IMessageRes> {
+    return this._http.delete<IMessageRes>(`${this.apiURL}/me`);
   }
 
-  getAllForAdmin(): Observable<any> {
-  return this._http.get(`${this.apiURL}/all`); 
+  getAllForAdmin(): Observable<ITestimonialsRes> {
+    return this._http.get<ITestimonialsRes>(`${this.apiURL}/all`);
   }
 
-  updateStatus(id: string, status: string): Observable<any> {
-    return this._http.patch(`${this.apiURL}/status/${id}`, { status });
+  updateStatus(id: string, status: string): Observable<IMessageRes> {
+    return this._http.patch<IMessageRes>(`${this.apiURL}/status/${id}`, { status });
   }
 }
-

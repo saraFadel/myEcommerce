@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { enviornment } from '../../../enviornments/enviornments';
 import { HttpClient } from '@angular/common/http';
-import { IOrderListRes, IOrderPayload, IOrderRes } from '../models/order.model'
+import { IOrderListRes, IOrderPayload, IOrderRes } from '../models/order.model';
 import { Observable } from 'rxjs';
+
+export type OrderUpdateStatus = 'Shipped' | 'Delivered' | 'Rejected';
 
 @Injectable({
   providedIn: 'root',
 })
-
 export class OrderService {
   private apiURL = `${enviornment.apiURL}order`;
 
@@ -29,8 +30,7 @@ export class OrderService {
     return this.http.patch<IOrderRes>(`${this.apiURL}/${id}/approve`, {});
   }
 
-  // NEW: Handles Shipped, Delivered, and Rejected statuses
-  updateStatus(id: string, status: 'Shipped' | 'Delivered' | 'Rejected'): Observable<IOrderRes> {
+  updateStatus(id: string, status: OrderUpdateStatus): Observable<IOrderRes> {
     return this.http.patch<IOrderRes>(`${this.apiURL}/${id}/status`, { status });
   }
 

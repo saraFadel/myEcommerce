@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { CommonModule, AsyncPipe, DatePipe, TitleCasePipe } from '@angular/common';
 import { TestimonialService } from '../../core/services/testimonial.service';
+import { ITestimonial, IMessageRes } from '../../core/models/testimonial.model';
 
 @Component({
   selector: 'app-testimonials-admin',
@@ -11,7 +12,7 @@ import { TestimonialService } from '../../core/services/testimonial.service';
   styleUrl: './testimonials-admin.css'
 })
 export class TestimonialsAdmin implements OnInit {
-  testimonials$!: Observable<any[]>;
+  testimonials$!: Observable<ITestimonial[]>;
 
   constructor(private testimonialService: TestimonialService) {}
 
@@ -19,19 +20,19 @@ export class TestimonialsAdmin implements OnInit {
     this.loadAll();
   }
 
-  loadAll() {
-    // Fetches all testimonials (Pending, Approved, Rejected)
+  loadAll(): void {
     this.testimonials$ = this.testimonialService.getAllForAdmin().pipe(
       map(res => res.data)
     );
   }
 
-  changeStatus(id: string, status: 'approved' | 'rejected' | 'pending') {
+  changeStatus(id: string, status: 'approved' | 'rejected' | 'pending'): void {
     this.testimonialService.updateStatus(id, status).subscribe({
-      next: () => {
-        this.loadAll(); // Refresh the list after status change
+      next: (res: IMessageRes) => {
+        console.log(res.message);
+        this.loadAll();
       },
-      error: (err) => console.error("Update failed", err)
+      error: (err: string) => console.error("Update failed", err)
     });
   }
 }

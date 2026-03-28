@@ -2,9 +2,10 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { map, Observable, tap } from 'rxjs';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product.service';
-import { IProduct } from '../../core/models/product.model';
+import { IProduct, IProductsRes } from '../../core/models/product.model';
 import { CommonModule } from '@angular/common';
 import { CategoryServive } from '../../core/services/category.servive';
+import { ICategory, ICategoriesRes } from '../../core/models/category.model';
 import { enviornment } from '../../../enviornments/enviornments';
 
 @Component({
@@ -19,14 +20,14 @@ export class ProductsAdmin implements OnInit {
   cacheMessage: string = '';
   productForm: FormGroup;
   
-  allCategories: any[] = [];
-  parentCategories: any[] = [];
-  subCategories: any[] = [];
+  allCategories: ICategory[] = [];
+  parentCategories: ICategory[] = [];
+  subCategories: ICategory[] = [];
 
-  showModal = false;
+  showModal: boolean = false;
   selectedProduct: IProduct | null = null;
   imagePreview: string | ArrayBuffer | null = null;
-  staticURL = enviornment.staticFilesURL;
+  staticURL: string = enviornment.staticFilesURL;
 
   constructor(
     private productService: ProductService,
@@ -40,8 +41,8 @@ export class ProductsAdmin implements OnInit {
       price: [0, [Validators.required, Validators.min(1)]],
       slug: ['', Validators.required],
       stock: [0, Validators.required],
-      parentCategory: [''], // Helper for UI filtering
-      category: ['', Validators.required], // This is the ID sent to backend
+      parentCategory: [''], 
+      category: ['', Validators.required], 
       img: [null]
     });
   }
@@ -50,9 +51,8 @@ export class ProductsAdmin implements OnInit {
     this.loadProducts();
     this.loadCategories();
 
-    // 1. Auto-generate Slug from Name
-    this.productForm.get('name')?.valueChanges.subscribe(name => {
-      if (name && !this.selectedProduct) { // Only auto-fill if it's a NEW product
+    this.productForm.get('name')?.valueChanges.subscribe((name: string | null) => {
+      if (name && !this.selectedProduct) {
         const slug = name.toLowerCase().trim()
           .replace(/[^\w\s-]/g, '')
           .replace(/[\s_-]+/g, '-')
@@ -61,59 +61,59 @@ export class ProductsAdmin implements OnInit {
       }
     });
 
-    // 2. Filter Subcategories based on Parent Selection
-    this.productForm.get('parentCategory')?.valueChanges.subscribe(parentId => {
-      this.subCategories = this.allCategories.filter(c => c.parentId?._id === parentId);
-      this.productForm.get('category')?.setValue(''); // Reset sub-selection
+    this.productForm.get('parentCategory')?.valueChanges.subscribe((parentId: string | null) => {
+      this.subCategories = this.allCategories.filter(c => c.parentId === parentId);
+      this.productForm.get('category')?.setValue(''); 
     });
   }
 
-  loadProducts() {
+  loadProducts(): void {
     this.products$ = this.productService.getAllProducts().pipe(
-      tap(res => this.cacheMessage = res.message), // Capture the message here
-      map(res => res.data)
+      tap((res: IProductsRes) => this.cacheMessage = res.message),
+      map((res: IProductsRes) => res.data)
     );
   }
 
-  loadCategories() {
-    this.categoryService.getAllCategories().subscribe(res => {
+  loadCategories(): void {
+    this.categoryService.getAllCategories().subscribe((res: ICategoriesRes) => {
       this.allCategories = res.data;
-      // Filter only those that don't have a parentId (Main Categories)
-      this.parentCategories = this.allCategories.filter(c => !c.parentId);
+      this.parentCategories = this.allCategories.filter(c => c.parentId === null);
     });
   }
 
-  openModal(product: IProduct | null = null) {
-  this.selectedProduct = product;
-  this.showModal = true;
-  this.imagePreview = null;
+  openModal(product: IProduct | null = null): void {
+    this.selectedProduct = product;
+    this.showModal = true;
+    this.imagePreview = null;
 
-  if (product) {
-    const prodCat = product.category as any;
+    if (product) {
+      const prodCat = product.category;
+      
+      if (prodCat?.parentId) {
+        const pId = typeof prodCat.parentId === 'string' ? prodCat.parentId : prodCat.parentId._id;
+        this.productForm.patchValue({ parentCategory: pId });
+        this.subCategories = this.allCategories.filter(c => c.parentId === pId);
+      }
 
-    // 1. If it has a parent, trigger the sub-category filter first
-    if (prodCat?.parentId) {
-      this.productForm.patchValue({ parentCategory: prodCat.parentId._id });
-    }
-
-    setTimeout(() => {
       this.productForm.patchValue({
-        ...product,
-        category: prodCat?._id || product.category
+        name: product.name,
+        desc: product.desc,
+        price: product.price,
+        slug: product.slug,
+        stock: product.stock,
+        category: prodCat?._id
       });
       
       this.imagePreview = product.imgURL;
       this._cdr.detectChanges(); 
-    }, 50);
-
-  } else {
-    this.productForm.reset({ price: 0, stock: 0, parentCategory: '', category: '' });
+    } else {
+      this.productForm.reset({ price: 0, stock: 0, parentCategory: '', category: '' });
+    }
   }
-}
 
-
-  onFileChange(event: any) {
-    const file = event.target.files[0];
+  onFileChange(event: Event): void {
+    const element = event.target as HTMLInputElement;
+    const file = element.files?.item(0);
     if (file) {
       this.productForm.patchValue({ img: file });
       const reader = new FileReader();
@@ -122,7 +122,12 @@ export class ProductsAdmin implements OnInit {
     }
   }
 
-  saveProduct() {
+  saveProduct(): void {
+    if (this.productForm.invalid) {
+      this.productForm.markAllAsTouched();
+      return;
+    }
+
     const formData = new FormData();
     const formValue = this.productForm.value;
 
@@ -131,9 +136,9 @@ export class ProductsAdmin implements OnInit {
     formData.append('price', formValue.price.toString());
     formData.append('slug', formValue.slug);
     formData.append('stock', formValue.stock.toString());
-    formData.append('category', formValue.category); // This should be the sub-category ID
+    formData.append('category', formValue.category);
 
-    if (formValue.img) {
+    if (formValue.img instanceof File) {
       formData.append('img', formValue.img);
     }
 
@@ -147,12 +152,11 @@ export class ProductsAdmin implements OnInit {
         this.loadProducts();
         this._cdr.detectChanges();
       },
-      error: (err) => console.error("Server Error Details:", err.error) // Check this if 400 persists
+      error: (err: { error: { message: string } }) => console.error("Server Error:", err.error.message)
     });
   }
 
-
-  onDelete(id: string) {
+  onDelete(id: string): void {
     if (confirm('Are you sure you want to delete this product?')) {
       this.productService.deleteProduct(id).subscribe(() => this.loadProducts());
     }

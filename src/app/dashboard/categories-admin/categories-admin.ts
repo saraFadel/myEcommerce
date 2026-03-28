@@ -47,7 +47,6 @@ export class CategoriesAdmin implements OnInit {
 
     let combinedText = name;
 
-    // If a parent is selected, prefix the name with the parent's name
     if (parentId && name) {
       const parentObject = this.categories.find(c => c._id === parentId);
       if (parentObject) {
