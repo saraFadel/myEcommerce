@@ -1,0 +1,73 @@
+<div class="admin-container">
+  <header class="admin-header">
+    <div>
+      <h1>Testimonials Management</h1>
+      <p style="color: #64748b;">Manage customer feedback and site reviews.</p>
+    </div>
+  </header>
+
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>User</th>
+        <th>Rating</th>
+        <th>Content</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let t of testimonials$ | async">
+        <td>
+          <div style="font-weight: 600;">{{ t.user?.name || 'Anonymous' }}</div>
+          <small style="color: #94a3b8;">{{ t.createdAt | date:'mediumDate' }}</small>
+        </td>
+        <td>
+          <div style="color: #f59e0b; letter-spacing: 2px;">
+            {{ '★'.repeat(t.rating) }}{{ '☆'.repeat(5 - t.rating) }}
+          </div>
+        </td>
+        <td style="max-width: 350px;">
+          <div style="font-style: italic; color: #334155; line-height: 1.4;">
+            "{{ t.content }}"
+          </div>
+        </td>
+        <td>
+          <!-- Using your existing badge classes -->
+          <span [ngClass]="'badge ' + t.status">
+            {{ t.status | titlecase }}
+          </span>
+        </td>
+        <td>
+          <div style="display: flex; gap: 8px;">
+            <!-- Approve Button -->
+            <button *ngIf="t.status !== 'approved'" 
+                    (click)="changeStatus(t._id, 'approved')" 
+                    class="btn-edit" style="color: #16a34a; font-weight: 600;">
+              Approve
+            </button>
+            
+            <!-- Reject Button -->
+            <button *ngIf="t.status !== 'rejected'" 
+                    (click)="changeStatus(t._id, 'rejected')" 
+                    class="btn-delete" style="font-weight: 600;">
+              Reject
+            </button>
+
+            <!-- Reset to Pending (Optional) -->
+            <button *ngIf="t.status !== 'pending'" 
+                    (click)="changeStatus(t._id, 'pending')" 
+                    style="border: none; background: none; color: #64748b; cursor: pointer; font-size: 0.8rem;">
+              Reset
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Empty State -->
+  <div *ngIf="(testimonials$ | async)?.length === 0" style="text-align: center; padding: 40px; color: #94a3b8;">
+    No testimonials found in the database.
+  </div>
+</div>

@@ -1,0 +1,39 @@
+<div class="admin-container">
+  <header class="admin-header">
+    <div>
+      <h1>Welcome back, Admin</h1>
+      <p style="color: #64748b;">Dashboard Overview for {{ currentDate | date:'fullDate' }}</p>
+    </div>
+  </header>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+    
+    <!-- Products Card -->
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #e0f2fe; color: #0369a1;">📦</div>
+      <div>
+        <span class="stat-label">Total Products</span>
+        <h2 class="stat-value">{{ (productCount$ | async) || 0 }}</h2>
+      </div>
+    </div>
+
+    <!-- Orders Card -->
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #fef3c7; color: #b45309;">🛒</div>
+      <div>
+        <span class="stat-label">Active Orders</span>
+        <h2 class="stat-value">{{ (orderCount$ | async) || 0 }}</h2>
+      </div>
+    </div>
+
+    <!-- Users Card -->
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #dcfce7; color: #15803d;">👤</div>
+      <div>
+        <span class="stat-label">Active Users</span>
+        <h2 class="stat-value">{{ (userCount$ | async) || 0 }}</h2>
+      </div>
+    </div>
+
+  </div>
+</div>

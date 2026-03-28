@@ -1,0 +1,100 @@
+<div class="admin-container">
+  <header class="admin-header">
+  <h2 class="fw-bold">Order Management</h2>
+  <div class="d-flex gap-2 align-items-center">
+    
+    <!-- Date Range Inputs -->
+    <div class="d-flex align-items-center gap-1">
+      <input type="date" [formControl]="startDate" class="form-control form-control-sm" placeholder="From">
+      <span>to</span>
+      <input type="date" [formControl]="endDate" class="form-control form-control-sm" placeholder="To">
+    </div>
+
+    <!-- Status Filter -->
+    <select [formControl]="statusFilter" class="btn-primary py-1" style="background: white; color: #475569; border: 1px solid #e2e8f0;">
+      <option value="All">All Statuses</option>
+      <option value="Pending">Pending</option>
+      <option value="Prepared">Prepared</option>
+      <option value="Shipped">Shipped</option>
+      <option value="Delivered">Delivered</option>
+    </select>
+
+    <button class="btn btn-link btn-sm text-decoration-none" (click)="clearDateFilters()">Reset Dates</button>
+  </div>
+</header>
+
+
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Customer</th>
+        <th>Date</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th class="text-center">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (order of filteredOrders$ | async; track order._id) {
+        <tr>
+          <td>#{{ order._id | slice:-6 | uppercase }}</td>
+          <td>
+            <div class="fw-bold">{{ order.userId.name }}</div>
+            <small class="text-muted">{{ order.userId.email }}</small>
+          </td>
+          <td>{{ order.createdAt | date:'shortDate' }}</td>
+          <td class="fw-bold">{{ order.totalAmount | currency:'EGP ' }}</td>
+          <td>
+            <span class="badge" [style.background]="getStatusColor(order.status)">
+              {{ order.status }}
+            </span>
+          </td>
+          <td class="text-center">
+            <!-- 1. View Details Button -->
+            <button class="btn-edit" (click)="openDetails(order)">View Items</button>
+            
+            <!-- 2. Workflow Logic -->
+            @if (order.status === 'Pending') {
+              <button class="btn-primary py-1 px-3" (click)="onApprove(order._id)">Approve</button>
+            } @else if (order.status === 'Prepared') {
+              <button class="btn-primary py-1 px-3" (click)="onUpdateStatus(order._id, 'Shipped')">Ship</button>
+            } @else if (order.status === 'Shipped') {
+              <button class="btn-primary py-1 px-3" (click)="onUpdateStatus(order._id, 'Delivered')">Deliver</button>
+            }
+
+            <!-- 3. Admin Cancel Logic (Only for non-finalized orders) -->
+            @if (!['Delivered', 'Rejected', 'Cancelled by Admin', 'Cancelled by User'].includes(order.status)) {
+              <button class="btn-delete ms-2" (click)="onCancelAdmin(order._id)">
+                <small>Cancel</small>
+              </button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <!-- Order Details Modal -->
+  @if (selectedOrder) {
+    <div class="modal-overlay" (click)="selectedOrder = null">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <h3>Order Items</h3>
+        <hr>
+        @for (item of selectedOrder.items; track item.product._id) {
+          <div class="d-flex align-items-center mb-3">
+            <img [src]="staticURL + item.product.imgURL" class="rounded me-3" style="width: 40px; height: 40px; object-fit: cover;">
+            <div class="flex-grow-1">
+              <strong>{{ item.product.name }}</strong><br>
+              <small>{{ item.quantity }} x {{ item.price | currency:'EGP ' }}</small>
+            </div>
+            <div class="fw-bold">{{ (item.quantity * item.price) | currency:'EGP ' }}</div>
+          </div>
+        }
+        <div class="modal-actions">
+          <button class="btn-primary" (click)="selectedOrder = null">Close</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,81 @@
+<!-- Main Wrapper -->
+<div class="d-flex">
+  <!-- Sidebar -->
+  <div
+    class="d-flex flex-column flex-shrink-0 p-3 bg-light vh-100 shadow-sm transition-sidebar"
+    [style.width]="isCollapsed ? '80px' : '280px'"
+  >
+    <div class="d-flex align-items-center justify-content-between mb-3 mb-md-0">
+      <a
+        href="/"
+        class="d-flex align-items-center link-dark text-decoration-none"
+        *ngIf="!isCollapsed"
+      >
+        <span class="fs-4 fw-bold">Admin</span>
+      </a>
+      <!-- Toggle Button -->
+      <button class="btn btn-sm btn-outline-secondary" (click)="toggleSidebar()">
+        <i class="bi" [class.bi-list]="isCollapsed" [class.bi-chevron-left]="!isCollapsed"></i>
+
+      </button>
+    </div>
+
+    <hr />
+
+    <ul class="nav nav-pills flex-column mb-auto">
+      <li class="nav-item">
+        <a routerLink="/dashboard/admin" routerLinkActive="active" class="nav-link link-dark">
+          <i class="bi bi-speedometer2 me-2"></i>
+          <span *ngIf="!isCollapsed">Dashboard</span>
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/dashboard/users" routerLinkActive="active" class="nav-link link-dark">
+          <i class="bi bi-people me-2"></i>
+          <span *ngIf="!isCollapsed">Users</span>
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/dashboard/products" routerLinkActive="active" class="nav-link link-dark">
+          <i class="bi bi-box2-heart me-2"></i>
+          <span *ngIf="!isCollapsed">Products</span>
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/dashboard/categories" routerLinkActive="active" class="nav-link link-dark">
+          <i class="bi bi-diagram-3 me-2"></i>
+          <span *ngIf="!isCollapsed">Categories</span>
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/dashboard/orders" routerLinkActive="active" class="nav-link link-dark">
+          <i class="bi bi-cart me-2"></i>
+          <span *ngIf="!isCollapsed">Orders</span>
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/dashboard/faq" routerLinkActive="active" class="nav-link link-dark">
+          <i class="bi bi-patch-question me-2"></i>
+          <span *ngIf="!isCollapsed">FAQs</span>
+        </a>
+      </li>
+
+       <li>
+        <a routerLink="/dashboard/testimonials" routerLinkActive="active" class="nav-link link-dark">
+          <i class="bi  bi-bookmark-star me-2"></i>
+          <span *ngIf="!isCollapsed">Testimonials</span>
+        </a>
+      </li>
+    </ul>
+
+  </div>
+
+  <div class="flex-grow-1 p-4 overflow-auto vh-100">
+    <router-outlet></router-outlet>
+  </div>
+</div>

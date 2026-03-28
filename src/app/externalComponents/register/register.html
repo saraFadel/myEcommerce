@@ -1,0 +1,52 @@
+<div class="registration-container">
+<div class="form-section">
+  <form [formGroup]="signUpForm" (ngSubmit)="onSubmit()">
+    @if (errorMessage) {
+    <div class="alert alert-danger animate__animated animate__headShake">
+      <i class="bi bi-exclamation-octagon-fill me-2"></i>
+      {{ errorMessage }}
+    </div>
+    }
+    <h1 class="text-primary text-center mb-3">Create Account</h1>
+
+    <!-- Full Name -->
+    <div class="input-group">
+      <input placeholder="Full Name" type="text" formControlName="name">
+      @if (signUpForm.get('name')?.invalid && signUpForm.get('name')?.touched) {
+        <div class="error-msg">Name must be 3-10 characters long.</div>
+      }
+    </div>
+
+    <!-- Email -->
+    <div class="input-group">
+      <input placeholder="Email Address" type="email" formControlName="email">
+      @if (signUpForm.get('email')?.invalid && signUpForm.get('email')?.touched) {
+        <div class="error-msg">Please enter a valid email.</div>
+      }
+    </div>
+
+    <!-- Password -->
+    <div class="input-group">
+      <input placeholder="Password" type="password" formControlName="password">
+      @if (signUpForm.get('password')?.invalid && signUpForm.get('password')?.touched) {
+        <div class="error-msg">Password must be at least 8 characters.</div>
+      }
+    </div>
+
+    <!-- Address -->
+    <div class="input-group">
+      <textarea placeholder="Shipping Address" formControlName="address"></textarea>
+      @if (signUpForm.get('address')?.invalid && signUpForm.get('address')?.touched) {
+        <div class="error-msg">Address is required.</div>
+      }
+    </div>
+
+    <button type="submit" [disabled]="signUpForm.invalid" class="btn btn-danger w-75 mx-auto d-block">
+      Register Now
+    </button>
+  </form>
+</div>
+</div>
+
+
+

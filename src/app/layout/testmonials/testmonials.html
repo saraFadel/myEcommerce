@@ -1,0 +1,94 @@
+<div class="testimonial-container" style="max-width: 600px; margin: 3rem auto; padding: 25px; background: #fff; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);">
+  
+  <h2 style="font-weight: 800; color: #1e293b; margin-bottom: 8px;">Your Experience</h2>
+  <p style="color: #64748b; margin-bottom: 32px; font-size: 0.95rem;">Share your journey with our community.</p>
+
+  <!-- 1. LOADING STATE -->
+  <div *ngIf="loading" style="text-align: center; padding: 40px;">
+    <div class="spinner" style="color: #2563eb; margin-bottom: 10px;">⌛</div>
+    <p style="color: #94a3b8; font-weight: 500;">Syncing your data...</p>
+  </div>
+
+  <!-- 2. EXISTING TESTIMONIAL CARD (Pending or Approved) -->
+  <div *ngIf="!loading && myTestimonial" class="my-testimonial-card" style="border: 2px solid #f1f5f9; padding: 24px; border-radius: 12px; position: relative;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+      <div>
+        <!-- Status Badge -->
+        <span [ngClass]="'status-badge ' + myTestimonial.status" 
+              style="font-size: 0.7rem; padding: 6px 12px; border-radius: 99px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;">
+          {{ myTestimonial.status }}
+        </span>
+        
+        <div style="margin: 20px 0; font-size: 1.15rem; color: #334155; font-style: italic; line-height: 1.6;">
+          "{{ myTestimonial.content }}"
+        </div>
+        
+        <!-- Star Display -->
+        <div style="color: #f59e0b; font-size: 1.3rem; letter-spacing: 2px;">
+          <span *ngFor="let star of [1,2,3,4,5]; let i = index">
+            {{ i < myTestimonial.rating ? '★' : '☆' }}
+          </span>
+        </div>
+      </div>
+
+      <button (click)="delete()" style="color: #ef4444; background: #fef2f2; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.2s;">
+        Delete
+      </button>
+    </div>
+    
+    <!-- Admin Hint -->
+    <div *ngIf="myTestimonial.status === 'pending'" style="margin-top: 20px; padding: 12px; background: #f8fafc; border-radius: 8px; border-left: 4px solid #3b82f6; display: flex; align-items: center; gap: 10px;">
+      <span style="font-size: 1.1rem;">💡</span>
+      <span style="font-size: 0.85rem; color: #475569; font-weight: 500;">
+        Your review is currently in queue. It will go live after admin approval.
+      </span>
+    </div>
+  </div>
+
+  <!-- 3. NEW SUBMISSION FORM -->
+  <div *ngIf="!loading && !myTestimonial">
+    <form [formGroup]="testimonialForm" (ngSubmit)="submit()">
+      
+      <!-- Content Area -->
+      <div class="form-group" style="margin-bottom: 24px;">
+        <label style="display: block; font-weight: 600; color: #334155; margin-bottom: 10px;">Describe your experience</label>
+        <textarea formControlName="content" rows="5" 
+                  placeholder="What did you love about our product?"
+                  [style.border-color]="testimonialForm.get('content')?.touched && testimonialForm.get('content')?.invalid ? '#ef4444' : '#cbd5e1'"
+                  style="width: 100%; padding: 14px; border: 1px solid; border-radius: 10px; font-size: 1rem; resize: none; transition: border 0.2s;"></textarea>
+        
+        <!-- Validation Hint -->
+        <div *ngIf="testimonialForm.get('content')?.touched && testimonialForm.get('content')?.invalid" style="margin-top: 6px;">
+          <small *ngIf="testimonialForm.get('content')?.errors?.['minlength']" style="color: #ef4444; font-weight: 500;">
+            ⚠️ Review is too short (min 10 characters).
+          </small>
+        </div>
+      </div>
+
+      <!-- Rating Area -->
+      <div class="form-group" style="margin-bottom: 28px;">
+        <label style="display: block; font-weight: 600; color: #334155; margin-bottom: 10px;">Rating (1 - 5 Stars)</label>
+        <input type="number" formControlName="rating" min="1" max="5" 
+               [style.border-color]="testimonialForm.get('rating')?.touched && testimonialForm.get('rating')?.invalid ? '#ef4444' : '#cbd5e1'"
+               style="width: 100px; padding: 12px; border: 1px solid; border-radius: 10px; font-size: 1.1rem; font-weight: 600; text-align: center;">
+        
+        <!-- Range Validation Message -->
+        <div *ngIf="testimonialForm.get('rating')?.touched && testimonialForm.get('rating')?.invalid" style="margin-top: 6px;">
+          <small *ngIf="testimonialForm.get('rating')?.errors?.['max'] || testimonialForm.get('rating')?.errors?.['min']" style="color: #ef4444; font-weight: 500;">
+            ⚠️ Please enter a value between 1 and 5.
+          </small>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" 
+              class="btn-primary" 
+              [disabled]="testimonialForm.invalid" 
+              [style.background]="testimonialForm.invalid ? '#94a3b8' : '#2563eb'"
+              style="width: 100%; padding: 16px; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 1rem; transition: 0.3s; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);">
+        Post Review
+      </button>
+    </form>
+  </div>
+
+</div>

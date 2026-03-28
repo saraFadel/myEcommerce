@@ -1,0 +1,23 @@
+<div class="faq-container">
+  @if (faqs$ | async; as faqs) {
+    @for (faq of faqs; track faq._id; let i = $index) {
+      <div class="faq-item" [class.active]="activeIndex === i">
+        
+        <button class="faq-trigger" (click)="toggle(i)" [attr.aria-expanded]="activeIndex === i">
+          <span class="question-text">{{ faq.question }}</span>
+          <span class="icon">{{ activeIndex === i ? '−' : '+' }}</span>
+        </button>
+
+        @if (activeIndex === i) {
+          <div class="faq-content">
+            <p class="answer-text">{{ faq.answer }}</p>
+          </div>
+        }
+      </div>
+    } @empty {
+      <p class="empty-state">No FAQs found.</p>
+    }
+  } @else {
+    <div class="loader">Loading...</div>
+  }
+</div>

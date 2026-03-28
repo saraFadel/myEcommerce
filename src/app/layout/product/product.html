@@ -1,0 +1,26 @@
+<div class="col">
+  <div class="card shadow-sm">
+    <img [src]="staticURL + myProduct.imgURL" [alt]="myProduct.name">
+    <div class="card-body">
+        <h3 class="card-title">{{myProduct.name}}</h3>
+        <p class="card-text">
+            {{myProduct.desc}}
+        </p>
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="btn-group">
+              <button [routerLink] = "'/product/'+ myProduct.slug" type="button" class="btn btn-sm btn-secondary text-white btn-outline-none">View</button>
+                @if(isOutStock){
+                    <button type="button" class="btn btn-sm btn-secondary text-white btn-outline-none">Out of Stock</button>
+                }
+                @else{
+                    <button type="button" class="btn btn-sm btn-danger text-white btn-outline-none" (click) = "addToCart()">Add to Cart</button>
+                }
+            </div>
+            @if(isStockLess5){
+                    <small class="text-white badge bg-secondary">Stock: {{myProduct.stock}}</small>
+                }
+            <small class="text-primary fw-bold fs-5 p-2 rounded-3">{{myProduct.price}}EGP</small>
+        </div>
+    </div>
+  </div>
+</div>

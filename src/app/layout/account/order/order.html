@@ -1,0 +1,83 @@
+@if (orders$ | async; as orders) {
+  <header>
+    <h2 class="text-center py-5 text-danger">My Orders</h2>
+  </header>
+  <div class="container mt-4">
+    @for (order of orders; track order._id) {
+      <div class="order-card p-4 mb-4 border rounded shadow-sm">
+        
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="fw-bold">Order #{{ order._id | slice:-6 | uppercase }}</h5>
+          <span class="badge" [ngClass]="{
+            'bg-warning text-dark': order.status === 'Pending',
+            'bg-info': order.status === 'Prepared',
+            'bg-primary': order.status === 'Shipped',
+            'bg-success': order.status === 'Delivered',
+            'bg-danger': order.status.includes('Cancelled') || order.status === 'Rejected'
+          }">{{ order.status }}</span>
+        </div>
+
+        <!-- Stepper: Only show if NOT Cancelled/Rejected -->
+        @if (getStepIndex(order.status) !== -1) {
+          <div class="stepper-wrapper my-4">
+            @for (step of ['Pending', 'Prepared', 'Shipped', 'Delivered']; track step; let i = $index) {
+              <div class="stepper-item"
+                  [class.active]="getStepIndex(order.status) === i"
+                  [class.completed]="isCompleted(i, order.status)">
+                <div class="step-counter">{{ i + 1 }}</div>
+                <div class="step-name">{{ step }}</div>
+              </div>
+            }
+          </div>
+        } @else {
+          <!-- Error/Cancel State Alert -->
+          <div class="alert alert-secondary text-center my-4">
+            This order status is: <strong>{{ order.status }}</strong>
+          </div>
+        }
+
+        <hr>
+
+        <!-- Items List -->
+        <div class="order-items-list mb-3">
+          <h6 class="fw-bold mb-3">Items:</h6>
+          @for (item of order.items; track item.product._id) {
+            <div class="d-flex align-items-center mb-2 border-bottom pb-2">
+              <img [src]="staticURL + item.product.imgURL" [alt]="item.product.name" 
+                   style="width: 50px; height: 50px; object-fit: cover;" class="rounded me-3">
+              <div class="flex-grow-1">
+                <span class="d-block fw-semibold">{{ item.product.name }}</span>
+                <small class="text-muted">Qty: {{ item.quantity }} x {{ item.price | currency:'EGP ' }}</small>
+              </div>
+              <div class="fw-bold">
+                {{ (item.quantity * item.price) | currency:'EGP ' }}
+              </div>
+            </div>
+          }
+          
+          <div class="d-flex justify-content-between align-items-center py-2 text-muted border-bottom">
+            <span>Shipping Fees</span>
+            <span class="fw-bold">EGP 25.00</span>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <h5 class="fw-bold m-0">Total: {{ order.totalAmount | currency:'EGP ' }}</h5>
+          
+          @if (order.status === 'Pending') {
+            <button (click)="cancelMyOrder(order._id)" 
+                    class="btn btn-outline-danger btn-sm">
+              Cancel Order
+            </button>
+          }
+        </div>
+      </div>
+    } @empty {
+      <div class="text-center p-5">
+        <p>No orders found.</p>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,59 @@
+.faq-container {
+  width: 75%;              /* Constraint: 75% of page width */
+  margin: 50px auto;       /* Centered with vertical breathing room */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.faq-item {
+  border-bottom: 1px solid #e2e8f0; /* Soft slate border */
+  background: transparent;
+  transition: background-color 0.2s ease;
+}
+
+.faq-item:hover {
+  background-color: #f8fafc; /* Very subtle hover for visual feedback */
+}
+
+.faq-trigger {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 0;         /* More padding for "comfortable" look */
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.question-text {
+  font-size: 1.15rem;      /* Slightly larger for hierarchy */
+  font-weight: 500;        /* Medium weight: Professional and clear */
+  color: #1e293b;          /* Dark slate (easier on eyes than pure black) */
+  line-height: 1.4;
+}
+
+.icon {
+  font-size: 1.5rem;
+  color: #94a3b8;          /* Light grey icon so it doesn't distract */
+  font-weight: 300;
+  margin-left: 20px;
+}
+
+.faq-content {
+  padding: 0 0 24px 0;     /* Keeps text aligned with question */
+  animation: slideIn 0.3s ease-out;
+}
+
+.answer-text {
+  font-size: 1rem;
+  font-weight: 400;        /* Regular weight for body text */
+  color: #475569;          /* Slate grey for readability */
+  line-height: 1.7;        /* Generous line height for "eye comfort" */
+  max-width: 90%;          /* Prevents text from stretching too far */
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}

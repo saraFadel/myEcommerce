@@ -1,0 +1,144 @@
+<ng-container *ngIf="userCart$ | async"></ng-container>
+
+<div class="cart-wrapper">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Cart Items Section -->
+      <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h4 class="mb-0">Shopping Cart</h4>
+          <span class="text-muted">{{ cartItems$ | async }} items</span>
+        </div>
+
+        <!-- Product Cards -->
+        <div class="d-flex flex-column gap-3">
+          @if (cart$ | async; as items) {
+            @for (item of items; track item.productDetails._id) {
+              <div class="product-card p-3 shadow-sm">
+                <div class="row align-items-center">
+                  <div class="col-md-2">
+                    <img
+                      [src]="staticURL + item.productDetails.imgURL"
+                      [alt]="item.productDetails.name"
+                      class="product-image"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <h6 class="mb-1">{{ item.productDetails.name }}</h6>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <button
+                        class="quantity-btn"
+                        (click)="updateQuantity(item, -1)"
+                        [disabled]="item.quantity <= 1"
+                      >
+                        -
+                      </button>
+                      <input
+                        type="number"
+                        class="quantity-input"
+                        [value]="item.quantity"
+                        min="1"
+                        readonly
+                      />
+                      <button class="quantity-btn" (click)="updateQuantity(item, 1)">+</button>
+                    </div>
+                  </div>
+                  <div class="col-md-2">
+                    <span class="fw-bold">{{
+                      item.productDetails.price | currency: 'EGP ' : 'symbol' : '1.0-2'
+                    }}</span>
+                  </div>
+                  <div class="col-md-1">
+                    <button class="btn" (click)="removeItem(item.productDetails._id)">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        class="bi bi-trash text-danger"
+                        viewBox="0 0 16 16"
+                      >
+                        <path
+                          d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"
+                        />
+                        <path
+                          d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            } @empty {
+              <div class="text-center p-5">
+                <h3 class="text-danger">No Products in your Cart</h3>
+              </div>
+              <div class="text-center m-5">
+                <button routerLink="/home" class="btn btn-primary">Return to Products</button>
+              </div>
+            }
+          }
+        </div>
+      </div>
+
+      @if (cart$ | async; as items) {
+        @if (items.length > 0) {
+          <div class="col-lg-4">
+            <div class="summary-card p-4 shadow-sm">
+              <h5 class="mb-4">Order Summary</h5>
+
+              <div class="d-flex justify-content-between mb-3">
+                <span class="text-muted">Subtotal</span>
+                <span>{{ totalPrice$ | async | currency: 'EGP ' : 'symbol' : '1.0-2' }} </span>
+              </div>
+              <div class="d-flex justify-content-between mb-3">
+                <span class="text-muted">Shipping</span>
+                <span class="text-success">{{
+                  shippingFee | currency: 'EGP ' : 'symbol' : '1.0-2'
+                }}</span>
+              </div>
+
+              <hr />
+              <div class="d-flex justify-content-between mb-4">
+                <span class="fw-bold">Total</span>
+                <span class="fw-bold"
+                  >{{ finalTotal$ | async | currency: 'EGP ' : 'symbol' : '1.0-2' }}
+                </span>
+              </div>
+              <form [formGroup]="checkoutForm" class="mt-3">
+                <div class="mb-3">
+                  <label class="form-label fw-bold">Shipping Address</label>
+                  <textarea
+                    formControlName="address"
+                    class="form-control"
+                    rows="2"
+                    placeholder="Building, Street, Area..."
+                  >
+                  </textarea>
+                  @if (
+                    checkoutForm.get('address')?.invalid && checkoutForm.get('address')?.touched
+                  ) {
+                    <small class="text-danger"
+                      >Please enter a valid shipping address (min 10 chars).</small
+                    >
+                  }
+                </div>
+
+                <button
+                  type="button"
+                  (click)="placeOrder()"
+                  class="btn btn-primary checkout-btn w-100 mb-3"
+                  [disabled]="checkoutForm.invalid || (cartItems$ | async) === 0"
+                >
+                  Proceed to Order
+                </button>
+              </form>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>

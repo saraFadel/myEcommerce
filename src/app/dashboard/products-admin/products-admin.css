@@ -1,0 +1,5 @@
+.cache-hit {
+  background: #dcfce7 !important; /* Light green */
+  color: #166534 !important;    /* Dark green text */
+  border: 1px solid #bbf7d0;
+}

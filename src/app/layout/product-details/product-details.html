@@ -1,0 +1,59 @@
+<div class="container mt-5">
+    @if(myProduct$ | async; as product){
+
+        <div class="row align-items-center">
+            <!-- Product Images -->
+            <div class="col-md-6 mb-4">
+                <img [src]="staticLink + product?.imgURL" [alt]="product?.name" class="img-fluid rounded mb-3 product-image" id="mainImage">
+            </div>
+            <div class="col-md-1"></div>
+            <!-- Product Details -->
+            <div class="col-md-5">
+                <h2 class="mb-3">{{product?.name}}</h2>
+                <p class="text-muted fs-5 mb-4">Category: 
+                    @if(product?.category?.parentId?.name){
+                        {{product.category.parentId.name}} > 
+                    }
+                    {{product?.category?.name}} </p>
+                <div class="mb-3">
+                    <span class="h4 text-primary me-2">{{product?.price}}EGP</span>
+                </div>
+
+                @if(isStockLess5){
+                    <p class="text-danger fs-5 fw-bold mb-4">Remaining Stock: {{product?.stock}}</p>
+                }
+
+                <p class="mb-4 fs-4">{{product?.desc}}</p>
+
+                @if(isOutStock){
+                    <p class="text-danger fs-5 fw-bold mb-4">Out of Stock</p>
+                }
+                @else{
+                    <button class="btn btn-primary btn-lg mb-3 me-2">
+                            <i class="bi bi-cart-plus"></i> Add to Cart
+                    </button>
+                }
+            </div>        
+        </div>
+    }
+    @else{
+        <app-not-found></app-not-found>
+    }
+</div>
+
+
+
+<div class="container">
+    @if(relatedProducts$ | async; as relatedProducts){
+        @if(relatedProducts.length > 0){
+        <h3 class="text-center text-primary my-5">Related Products</h3>
+        }
+        <div class="row justify-content-center">
+            @for(relatedProduct of relatedProducts; track relatedProduct._id){
+                <div class="col-md-3">
+                    <app-product [myProduct] = "relatedProduct"></app-product>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,128 @@
+<div class="admin-container">
+<header class="admin-header">
+  <div style="display: flex; align-items: center; gap: 15px;">
+    <h1>Products Management</h1>
+    
+    <span *ngIf="cacheMessage" 
+          [class.cache-hit]="cacheMessage.includes('Cached')"
+          style="font-size: 0.7rem; padding: 4px 12px; border-radius: 4px; background: #e2e8f0; color: #475569;">
+      {{ cacheMessage }}
+    </span>
+  </div>
+  
+  <button class="btn-primary" (click)="openModal()">+ Add New Product</button>
+</header>
+
+
+  <!-- Products Table -->
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Product Info</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Using async pipe to handle the observable -->
+      <tr *ngFor="let product of products$ | async">
+        <td>
+          <img [src]="staticURL + product.imgURL" alt="product" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid #e2e8f0;">
+        </td>
+        <td>
+          <div style="font-weight: 600;">{{ product.name }}</div>
+          <div style="font-size: 0.75rem; color: #64748b;">{{ product.slug }}</div>
+        </td>
+        <td>
+          <span class="badge">{{ product.category.name || 'Uncategorized' }}</span>
+        </td>
+        <td>${{ product.price }}</td>
+        <td>{{ product.stock }} pcs</td>
+        <td>
+          <button class="btn-edit" (click)="openModal(product)">Edit</button>
+          <button class="btn-delete" (click)="onDelete(product._id)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Modal Overlay -->
+  <div class="modal-overlay" *ngIf="showModal">
+    <div class="modal-content">
+      <h3>{{ selectedProduct ? 'Edit Product' : 'Add New Product' }}</h3>
+      
+      <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
+        
+        <!-- Name & Slug -->
+        <div class="form-group">
+          <label>Product Name</label>
+          <input type="text" formControlName="name" placeholder="Enter product name">
+        </div>
+
+        <div class="form-group">
+          <label>Slug (URL Path)</label>
+          <input type="text" formControlName="slug" placeholder="product-url-slug" readonly style="background: #f1f5f9; cursor: not-allowed;">
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label>Description</label>
+          <textarea formControlName="desc" rows="3" placeholder="Describe the product..."></textarea>
+        </div>
+
+        <!-- Price & Stock (Side by Side) -->
+        <div style="display: flex; gap: 15px;">
+          <div class="form-group" style="flex: 1;">
+            <label>Price ($)</label>
+            <input type="number" formControlName="price">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>Stock</label>
+            <input type="number" formControlName="stock">
+          </div>
+        </div>
+
+        <!-- Categories (Side by Side) -->
+        <div style="display: flex; gap: 15px;">
+          <div class="form-group" style="flex: 1;">
+            <label>Main Category</label>
+            <select formControlName="parentCategory">
+              <option value="">-- Select Main --</option>
+              <option *ngFor="let cat of parentCategories" [value]="cat._id">{{ cat.name }}</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>Sub Category</label>
+            <select formControlName="category">
+              <option value="">-- Select Sub --</option>
+              <option *ngFor="let sub of subCategories" [value]="sub._id">{{ sub.name }}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Image Upload -->
+        <div class="form-group">
+          <label>Product Image</label>
+          <input type="file" (change)="onFileChange($event)" accept="image/*">
+          
+          <!-- Image Preview -->
+          <div *ngIf="imagePreview" style="margin-top: 12px; display: flex; align-items: center; gap: 10px;">
+            <img [src]="staticURL + imagePreview" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd;">
+            <span style="font-size: 0.8rem; color: #64748b;">Preview</span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="modal-actions">
+          <button type="button" class="btn-delete" style="background: none;" (click)="showModal = false">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="productForm.invalid">
+            {{ selectedProduct ? 'Update Product' : 'Create Product' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
